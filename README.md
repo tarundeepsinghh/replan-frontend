@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Replan Frontend
 
-## Getting Started
+The web app for [Replan](../replan), an AI-powered adaptive goal planner:
+describe a goal, get weekly milestones and daily tasks, and when you fall
+behind the rest of the plan is rebuilt from where you are.
 
-First, run the development server:
+> **Status:** foundation only. Pages are added one at a time, each right after
+> its backend module lands on the backend's `rebuild` branch, and each is
+> tested against the real endpoint.
+
+## Stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 ·
+shadcn/ui (Radix, Nova preset) · TanStack Query · next-themes · Sonner ·
+Vitest + Testing Library.
+
+## Getting started
+
+Requires Node 22.12+ and pnpm, plus the backend running (see its README).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local   # set NEXT_PUBLIC_API_URL to where the API runs
+pnpm dev                     # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server runs on **3001** because the API defaults to 3000 and its CORS
+allow-list defaults to `http://localhost:3001`. If something else already uses
+3000 on your machine, run the API with `PORT=4000` and set
+`NEXT_PUBLIC_API_URL=http://localhost:4000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The footer of the home page shows live API status (reachable, database
+latency), which is the quickest way to confirm the two are wired together.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server with hot reload on port 3001 |
+| `pnpm build` / `pnpm start` | Production build / serve it |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | `tsc --noEmit` |
 
-To learn more about Next.js, take a look at the following resources:
+## How it talks to the API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All client code lives in `src/lib/api/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **`client.ts`**: one `fetch` wrapper for every JSON call. It adds the bearer
+  token, applies a timeout (15 s by default), and turns every failure (HTTP
+  error, network down, timeout, cancel) into a single `ApiError` type carrying
+  the backend's stable `code`. A 401 on an authenticated call triggers the
+  registered "session expired" handler.
+- **`sse.ts`**: streaming for the AI onboarding chat. The browser's
+  `EventSource` can only make GET requests without an `Authorization` header,
+  so this POSTs with `fetch` and parses the event stream itself. Stopping
+  early (for example, leaving the page) closes the connection, which tells the
+  server to stop generating.
+- **`errors.ts`**: `ApiError` and `errorMessage()`, which turns any error into
+  text that is safe to show a user.
 
-## Deploy on Vercel
+Data fetching uses TanStack Query: 4xx errors are never retried (the request
+itself is wrong), network errors and 5xx are retried twice, and mutations are
+never retried (a retried POST could create something twice).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The login token is kept in `localStorage`, which only the browser can read, so
+data fetching happens in Client Components.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment
+
+| Variable | Example | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Inlined into the browser bundle at build time; never put secrets in `NEXT_PUBLIC_` variables |
