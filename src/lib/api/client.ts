@@ -39,6 +39,14 @@ export function buildHeaders(auth: boolean, extra?: Record<string, string>): Hea
   return headers;
 }
 
+export interface SentRequest {
+  response: Response;
+  // Stops the timeout. A fetch's abort signal also cancels reading the body,
+  // so a stream clears it as soon as the response starts; a JSON call clears
+  // it once the whole body has been read.
+  clearTimeout: () => void;
+}
+
 // Combines the caller's cancel signal with a timeout, and turns every way a
 // fetch can fail into an ApiError, so callers only ever handle one error type.
 export async function sendRequest(
@@ -46,12 +54,16 @@ export async function sendRequest(
   path: string,
   { body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, auth = true }: RequestOptions,
   accept: string,
-): Promise<Response> {
+): Promise<SentRequest> {
   const headers = buildHeaders(auth, { Accept: accept });
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
-  const signals = [AbortSignal.timeout(timeoutMs)];
-  if (signal) signals.push(signal);
+  const timeout = new AbortController();
+  const timer = setTimeout(
+    () => timeout.abort(new DOMException("The request timed out", "TimeoutError")),
+    timeoutMs,
+  );
+  const stopTimer = () => clearTimeout(timer);
 
   let response: Response;
   try {
@@ -59,17 +71,20 @@ export async function sendRequest(
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.any(signals),
+      signal: signal ? AbortSignal.any([timeout.signal, signal]) : timeout.signal,
     });
   } catch (err) {
+    stopTimer();
     throw toClientError(err);
   }
 
   if (!response.ok) {
     if (response.status === 401 && auth) onUnauthorized?.();
-    throw await toApiError(response);
+    const error = await toApiError(response);
+    stopTimer();
+    throw error;
   }
-  return response;
+  return { response, clearTimeout: stopTimer };
 }
 
 // Makes a JSON request and returns the parsed body.
@@ -78,18 +93,26 @@ export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const response = await sendRequest(method, path, options, "application/json");
-
-  if (response.status === 204) return undefined as T;
+  const { response, clearTimeout: done } = await sendRequest(method, path, options, "application/json");
   try {
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
-  } catch {
-    throw new ApiError({
-      statusCode: response.status,
-      code: CLIENT_ERROR_CODES.BAD_RESPONSE,
-      message: "The server sent a response we couldn't read.",
-    });
+  } catch (err) {
+    throw isAbort(err)
+      ? toClientError(err)
+      : new ApiError({
+          statusCode: response.status,
+          code: CLIENT_ERROR_CODES.BAD_RESPONSE,
+          message: "The server sent a response we couldn't read.",
+        });
+  } finally {
+    done();
   }
+}
+
+function isAbort(err: unknown): boolean {
+  const name = typeof err === "object" && err !== null && "name" in err ? String(err.name) : "";
+  return name === "TimeoutError" || name === "AbortError";
 }
 
 export const api = {

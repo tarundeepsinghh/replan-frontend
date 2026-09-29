@@ -1,0 +1,108 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeftIcon } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ConversationPanel } from "@/components/goals/conversation-panel";
+import { GoalActions } from "@/components/goals/goal-actions";
+import { GoalStatusBadge } from "@/components/goals/goal-card";
+import { NotesPanel } from "@/components/goals/notes-panel";
+import { PlanRoadmap } from "@/components/goals/plan-roadmap";
+import { WeekTasks } from "@/components/goals/week-tasks";
+import { LoadError } from "@/components/query-state";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { goalsApi } from "@/lib/api/endpoints";
+import { queryKeys } from "@/lib/api/query-keys";
+import { percent, shortDate } from "@/lib/format";
+
+export default function GoalPage() {
+  const { id } = useParams<{ id: string }>();
+  const goal = useQuery({ queryKey: queryKeys.goal(id), queryFn: ({ signal }) => goalsApi.get(id, signal) });
+
+  if (goal.isPending) {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-10">
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+  if (goal.isError) {
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 py-10">
+        <LoadError error={goal.error} onRetry={() => void goal.refetch()} />
+      </div>
+    );
+  }
+
+  const g = goal.data;
+  const { progress } = g;
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
+      <Link href="/goals" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeftIcon className="size-4" /> All goals
+      </Link>
+
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h1 className="text-4xl font-semibold">{g.title}</h1>
+            <GoalStatusBadge status={g.status} />
+          </div>
+          <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+            Week {Math.min(g.currentWeek, g.targetWeeks)} of {g.targetWeeks}
+            {g.pausedUntil && ` · paused until ${shortDate(g.pausedUntil)}`}
+          </p>
+        </div>
+        <GoalActions goal={g} />
+      </header>
+
+      <Card>
+        <CardContent className="grid gap-6 py-2 sm:grid-cols-[1fr_auto]">
+          <div className="space-y-2">
+            <p className="font-mono text-[11px] tracking-[0.18em] text-primary uppercase">This week&apos;s milestone</p>
+            <p className="font-display text-2xl leading-snug">
+              {g.plan?.currentMilestone?.milestone ?? "Your plan continues soon."}
+            </p>
+          </div>
+          <div className="min-w-48 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Done so far</span>
+              <span className="font-medium">{percent(progress.completionRate)}</span>
+            </div>
+            <Progress value={(progress.completionRate ?? 0) * 100} aria-label="Completion" />
+            <p className="text-xs text-muted-foreground">
+              {progress.completed} done · {progress.missed} missed · {progress.dueToday} today · {progress.upcoming} upcoming
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Tabs defaultValue="week">
+        <TabsList>
+          <TabsTrigger value="week">Tasks</TabsTrigger>
+          <TabsTrigger value="roadmap">Roadmap</TabsTrigger>
+          <TabsTrigger value="notes">Notes</TabsTrigger>
+          <TabsTrigger value="conversation">Conversation</TabsTrigger>
+        </TabsList>
+        <TabsContent value="week" className="pt-4">
+          <WeekTasks goal={g} />
+        </TabsContent>
+        <TabsContent value="roadmap" className="pt-4">
+          <PlanRoadmap goalId={g.id} />
+        </TabsContent>
+        <TabsContent value="notes" className="pt-4">
+          <NotesPanel goalId={g.id} />
+        </TabsContent>
+        <TabsContent value="conversation" className="pt-4">
+          <ConversationPanel goalId={g.id} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

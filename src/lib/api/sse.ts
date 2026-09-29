@@ -82,14 +82,16 @@ export async function streamRequest(
   body: unknown,
   options: Omit<RequestOptions, "body"> = {},
 ): Promise<AsyncGenerator<SseEvent>> {
-  const response = await sendRequest(
+  const { response, clearTimeout } = await sendRequest(
     "POST",
     path,
-    // The timeout covers the time until the stream opens, not the whole
-    // stream; a long AI answer is fine as long as it starts promptly.
     { timeoutMs: 30_000, ...options, body },
     "text/event-stream",
   );
+  // The timeout covers the time until the stream opens, not the whole
+  // stream: a long AI answer is fine as long as it starts promptly. (The
+  // server sends heartbeats and has its own limits.)
+  clearTimeout();
   if (!response.body) throw new Error("Streaming response has no body");
   return readSseEvents(response.body);
 }

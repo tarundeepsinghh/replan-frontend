@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { readSseEvents, type SseEvent } from "./sse";
+import { readSseEvents, type SseEvent, streamRequest } from "./sse";
 
 // A byte stream that delivers the given strings as separate network chunks.
 function streamOf(chunks: string[]): ReadableStream<Uint8Array> {
@@ -84,3 +84,41 @@ describe("readSseEvents", () => {
     expect(cancel).toHaveBeenCalled();
   });
 });
+
+describe("streamRequest", () => {
+  it("keeps reading after the timeout once the stream has started", async () => {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        controller.enqueue(encoder.encode("data: first\n\n"));
+        // A pause longer than the 20ms timeout, like a model thinking.
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        controller.enqueue(encoder.encode("data: second\n\n"));
+        controller.close();
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: RequestInit) => {
+        // Behave like a real fetch: aborting the signal errors the body.
+        init.signal?.addEventListener("abort", () => body.cancel(init.signal?.reason));
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }),
+    );
+
+    const events = await collect(await streamRequest("/onboarding", {}, { timeoutMs: 20 }).then(toStream));
+
+    expect(events.map((e) => e.data)).toEqual(["first", "second"]);
+  });
+});
+
+// Adapts the generator from streamRequest to what collect() expects.
+function toStream(events: AsyncGenerator<SseEvent>): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream({
+    async start(controller) {
+      for await (const e of events) controller.enqueue(encoder.encode(`data: ${e.data}\n\n`));
+      controller.close();
+    },
+  });
+}

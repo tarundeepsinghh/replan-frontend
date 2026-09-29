@@ -55,6 +55,7 @@ export function isApiErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 // A message that is safe and useful to show a user for any thrown value.
+// Codes are stable; messages are ours, so the tone stays consistent.
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     switch (error.code) {
@@ -62,9 +63,31 @@ export function errorMessage(error: unknown): string {
         return "Can't reach Replan right now. Check your connection and try again.";
       case CLIENT_ERROR_CODES.TIMEOUT:
         return "That took too long. Please try again.";
+      // The AI answered, but its answer failed our checks. Nothing was saved.
+      case "AI_INVALID_OUTPUT":
+        return "The AI's answer didn't pass our quality checks, so nothing was saved. Your progress is kept; please try again.";
+      case "AI_UNAVAILABLE":
+        return "The AI is busy right now. Nothing was lost; please try again in a moment.";
+      case "RATE_LIMITED":
+        return rateLimitMessage(error);
+      case "RATE_LIMITER_UNAVAILABLE":
+        return "This feature is briefly unavailable. Please try again shortly.";
       default:
         return error.message;
     }
   }
   return "Something went wrong. Please try again.";
+}
+
+// Worth one automatic retry: the model's output varies from call to call,
+// so an answer that failed validation often passes the second time.
+export function isRetriableAiError(error: unknown): boolean {
+  return error instanceof ApiError && (error.code === "AI_INVALID_OUTPUT" || error.code === "AI_UNAVAILABLE");
+}
+
+function rateLimitMessage(error: ApiError): string {
+  const seconds = (error.details as { retryAfterSeconds?: number } | undefined)?.retryAfterSeconds;
+  if (!seconds) return "You've done that a lot recently. Please wait a little and try again.";
+  const wait = seconds < 90 ? `${seconds} seconds` : `${Math.ceil(seconds / 60)} minutes`;
+  return `You've reached the limit for now. Try again in about ${wait}.`;
 }
