@@ -1,4 +1,3 @@
-import { ApiStatus } from "@/components/api-status";
 import { HomeCta } from "@/components/home-cta";
 import { TrailIllustration } from "@/components/trail-illustration";
 
@@ -47,7 +46,6 @@ export default function HomePage() {
         ))}
       </section>
 
-      <ApiStatus className="mt-auto pt-16" />
     </div>
   );
 }
