@@ -2,6 +2,11 @@ import { api } from "./client";
 import { streamRequest } from "./sse";
 import type {
   AuthResult,
+  Checkin,
+  EmailActionPreview,
+  Inbox,
+  Usage,
+  WeekStatus,
   FlagResult,
   Goal,
   GoalConversation,
@@ -33,6 +38,7 @@ export const usersApi = {
   me: (signal?: AbortSignal) => api.get<User>("/users/me", { signal }),
   update: (body: Partial<Pick<User, "name" | "timezone" | "emailOptOut">>) =>
     api.patch<User>("/users/me", body),
+  usage: (signal?: AbortSignal) => api.get<Usage>("/users/me/usage", { signal }),
 };
 
 export const onboardingApi = {
@@ -49,6 +55,9 @@ export const goalsApi = {
   get: (id: string, signal?: AbortSignal) => api.get<Goal>(`/goals/${id}`, { signal }),
   conversation: (id: string, signal?: AbortSignal) =>
     api.get<GoalConversation>(`/goals/${id}/conversation`, { signal }),
+  // "New conversation": rebuilds the plan from what the user says.
+  continueConversation: (id: string, message: string) =>
+    api.post<GoalConversation>(`/goals/${id}/conversation`, { message }, { timeoutMs: PLAN_TIMEOUT_MS }),
   create: (sessionId: string) =>
     api.post<Goal>("/goals", { sessionId }, { timeoutMs: PLAN_TIMEOUT_MS }),
   rename: (id: string, title: string) => api.patch<Goal>(`/goals/${id}`, { title }),
@@ -76,6 +85,40 @@ export const tasksApi = {
     api.post<FlagResult>(`/tasks/${taskId}/flag`, { reason }, { timeoutMs: AI_TIMEOUT_MS }),
   replace: (taskId: string, suggestion: number) =>
     api.post<Task>(`/tasks/${taskId}/replace`, { suggestion }),
+};
+
+export const checkinsApi = {
+  current: (goalId: string, signal?: AbortSignal) =>
+    api.get<WeekStatus>(`/goals/${goalId}/checkins/current`, { signal }),
+  list: (goalId: string, signal?: AbortSignal) => api.get<Checkin[]>(`/goals/${goalId}/checkins`, { signal }),
+  create: (goalId: string, body: { rating: number; journal?: string }) =>
+    api.post<Checkin>(`/goals/${goalId}/checkins`, body, { timeoutMs: AI_TIMEOUT_MS }),
+};
+
+export const notificationsApi = {
+  inbox: (signal?: AbortSignal) => api.get<Inbox>("/notifications", { signal }),
+  read: (id: string) => api.post<void>(`/notifications/${id}/read`),
+  readAll: () => api.post<void>("/notifications/read-all"),
+  pushConfig: () => api.get<{ enabled: boolean; publicKey: string | null }>("/notifications/push/config"),
+  subscribe: (subscription: PushSubscriptionJSON & { userAgent?: string }) =>
+    api.post<void>("/notifications/push/subscriptions", subscription),
+  unsubscribe: (endpoint: string) =>
+    api.delete<void>("/notifications/push/subscriptions", { body: { endpoint } }),
+  test: () => api.post<{ id: string }>("/notifications/push/test"),
+};
+
+// Links from emails. Public: the token in the link is the proof.
+export const emailActionsApi = {
+  preview: (token: string) =>
+    api.post<EmailActionPreview>("/reengagement/actions/preview", { token }, { auth: false }),
+  perform: (token: string) =>
+    api.post<{ action: string; goalId: string; goalTitle: string }>(
+      "/reengagement/actions/perform",
+      { token },
+      { auth: false, timeoutMs: PLAN_TIMEOUT_MS },
+    ),
+  unsubscribe: (token: string) =>
+    api.post<{ unsubscribed: boolean }>("/notifications/email/unsubscribe", { token }, { auth: false }),
 };
 
 export const notesApi = {

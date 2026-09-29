@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { goalsApi, onboardingApi } from "@/lib/api/endpoints";
 import { ApiError, errorMessage, isRetriableAiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
+import { reportUsageLimit } from "@/lib/usage-limit";
 import type { NotAchievableDetails, OnboardingEvent } from "@/lib/api/types";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -132,6 +133,7 @@ export default function NewGoalPage() {
     } catch (err) {
       if (controller.signal.aborted) return;
       dropEmptyAssistant();
+      reportUsageLimit(err);
       setError({ message: errorMessage(err), retry: () => void turn(kind, text, currentSession) });
     } finally {
       setStreaming(false);
@@ -186,6 +188,7 @@ export default function NewGoalPage() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.today });
       router.push(`/goals/${goal.id}`);
     } catch (err) {
+      reportUsageLimit(err);
       if (err instanceof ApiError && err.code === "GOAL_NOT_ACHIEVABLE") {
         setRefusal(err.details as NotAchievableDetails);
         setPhase("refused");

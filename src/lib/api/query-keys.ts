@@ -11,4 +11,8 @@ export const queryKeys = {
   notes: (goalId: string) => ["goals", goalId, "notes"] as const,
   conversation: (goalId: string) => ["goals", goalId, "conversation"] as const,
   today: ["tasks", "today"] as const,
+  checkinCurrent: (goalId: string) => ["goals", goalId, "checkins", "current"] as const,
+  checkins: (goalId: string) => ["goals", goalId, "checkins"] as const,
+  inbox: ["notifications"] as const,
+  usage: ["usage"] as const,
 };

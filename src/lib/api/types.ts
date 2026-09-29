@@ -133,8 +133,10 @@ export interface OnboardingSession {
 }
 
 export interface ChatMessage {
-  role: "user" | "assistant";
+  // "divider" marks the start of a later conversation about the goal.
+  role: "user" | "assistant" | "divider";
   content: string;
+  at?: string;
 }
 
 // The onboarding conversation that created a goal.
@@ -142,6 +144,70 @@ export interface GoalConversation {
   goalId: string;
   startedAt: string;
   messages: ChatMessage[];
+}
+
+// ─── Check-ins ───────────────────────────────────────────────────────────────
+
+export interface Checkin {
+  id: string;
+  week: number;
+  weekStart: IsoDate;
+  rating: number;
+  journal: string | null;
+  completionRate: number;
+  feedback: string | null;
+  createdAt: string;
+}
+
+export interface WeekStatus {
+  week: number;
+  weekStart: IsoDate;
+  weekEnd: IsoDate;
+  completed: number;
+  due: number;
+  remaining: number;
+  checkin: Checkin | null;
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+export type NotificationKind =
+  | "PLAN_READY"
+  | "PLAN_UPDATED"
+  | "DAILY_REMINDER"
+  | "TIP"
+  | "CHECKIN_FEEDBACK"
+  | "GOAL_PAUSED"
+  | "CHECKIN_PROMPT"
+  | "REENGAGEMENT_NUDGE"
+  | "REENGAGEMENT_HONEST"
+  | "REENGAGEMENT_DECISION";
+
+export interface AppNotification {
+  id: string;
+  goalId: string | null;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  link: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface Inbox {
+  items: AppNotification[];
+  unreadCount: number;
+}
+
+export interface Usage {
+  ai: { used: number; limit: number; remaining: number; resetsAt: string };
+}
+
+export interface EmailActionPreview {
+  action: "replan" | "pause" | "archive";
+  goalId: string;
+  goalTitle: string;
+  goalStatus: GoalStatus;
 }
 
 // details of a 422 GOAL_NOT_ACHIEVABLE

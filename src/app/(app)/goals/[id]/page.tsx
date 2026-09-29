@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ConversationPanel } from "@/components/goals/conversation-panel";
@@ -11,6 +11,7 @@ import { NotesPanel } from "@/components/goals/notes-panel";
 import { PlanRoadmap } from "@/components/goals/plan-roadmap";
 import { WeekTasks } from "@/components/goals/week-tasks";
 import { LoadError } from "@/components/query-state";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,7 +60,16 @@ export default function GoalPage() {
             {g.pausedUntil && ` · paused until ${shortDate(g.pausedUntil)}`}
           </p>
         </div>
-        <GoalActions goal={g} />
+        <div className="flex flex-wrap items-center gap-2">
+          {g.status === "ACTIVE" && (
+            <Button asChild>
+              <Link href={`/goals/${g.id}/checkin`}>
+                <CalendarCheckIcon /> Week {Math.min(g.currentWeek, g.targetWeeks)} check-in
+              </Link>
+            </Button>
+          )}
+          <GoalActions goal={g} />
+        </div>
       </header>
 
       <Card>
@@ -100,7 +110,7 @@ export default function GoalPage() {
           <NotesPanel goalId={g.id} />
         </TabsContent>
         <TabsContent value="conversation" className="pt-4">
-          <ConversationPanel goalId={g.id} />
+          <ConversationPanel goal={g} />
         </TabsContent>
       </Tabs>
     </div>

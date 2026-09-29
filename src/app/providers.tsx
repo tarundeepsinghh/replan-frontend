@@ -1,12 +1,14 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { UsageLimitDialog } from "@/components/usage-limit-dialog";
 import { ApiError } from "@/lib/api/errors";
 import { AuthProvider } from "@/lib/auth/auth-context";
+import { reportUsageLimit } from "@/lib/usage-limit";
 
 // Retrying a 4xx is pointless (the request itself is wrong, or the user isn't
 // allowed), so only retry failures that might succeed next time: network
@@ -18,6 +20,10 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
 
 function makeQueryClient() {
   return new QueryClient({
+    // Any request, anywhere in the app, that hits a usage limit opens the
+    // usage-limit dialog. Pages don't need to handle 429s themselves.
+    queryCache: new QueryCache({ onError: reportUsageLimit }),
+    mutationCache: new MutationCache({ onError: reportUsageLimit }),
     defaultOptions: {
       queries: {
         // Data counts as fresh for 30s: switching tabs or remounting a
@@ -50,6 +56,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <TooltipProvider>
             {children}
             <Toaster richColors closeButton />
+            <UsageLimitDialog />
           </TooltipProvider>
         </AuthProvider>
       </ThemeProvider>

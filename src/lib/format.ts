@@ -43,3 +43,11 @@ export const GOAL_STATUS_LABEL = {
   COMPLETED: "Completed",
   ABANDONED: "Stopped",
 } as const;
+
+// Today's date ('YYYY-MM-DD') in a timezone: the same rule the server uses,
+// so "is this task in the future?" agrees on both sides.
+export function todayIn(timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    new Date(),
+  );
+}

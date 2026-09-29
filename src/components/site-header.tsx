@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 
@@ -13,6 +14,7 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1">
           <ThemeToggle />
+          <NotificationBell />
           <UserMenu />
         </div>
       </div>

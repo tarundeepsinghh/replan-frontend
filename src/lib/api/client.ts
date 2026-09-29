@@ -122,7 +122,7 @@ export const api = {
     apiRequest<T>("POST", path, { ...options, body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>("PATCH", path, { ...options, body }),
-  delete: <T>(path: string, options?: Omit<RequestOptions, "body">) =>
+  delete: <T>(path: string, options?: RequestOptions) =>
     apiRequest<T>("DELETE", path, options),
 };
 
