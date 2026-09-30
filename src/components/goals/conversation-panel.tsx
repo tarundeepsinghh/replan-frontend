@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2Icon, MessageSquarePlusIcon, SendIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { CharCount } from "@/components/char-count";
 import { ChatBubble } from "@/components/chat-bubble";
 import { LoadError } from "@/components/query-state";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { goalsApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { Goal } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/limits";
 import { refreshGoal } from "@/lib/hooks/use-task-actions";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "long" });
@@ -90,9 +92,11 @@ export function ConversationPanel({ goal }: { goal: Goal }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="e.g. I started a new job and only have weekends now"
-            maxLength={1000}
+            maxLength={TEXT_LIMITS.conversationMessage}
             disabled={send.isPending}
+            className="max-h-[40vh] overflow-y-auto"
           />
+          <CharCount value={draft} max={TEXT_LIMITS.conversationMessage} />
           {send.isError && (
             <p role="alert" className="text-sm text-destructive">
               {errorMessage(send.error)}

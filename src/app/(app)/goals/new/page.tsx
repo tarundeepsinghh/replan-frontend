@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { CharCount } from "@/components/char-count";
 import { ChatBubble } from "@/components/chat-bubble";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { goalsApi, onboardingApi } from "@/lib/api/endpoints";
 import { ApiError, errorMessage, isRetriableAiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
+import { TEXT_LIMITS } from "@/lib/limits";
 import { reportUsageLimit } from "@/lib/usage-limit";
 import type { NotAchievableDetails, OnboardingEvent } from "@/lib/api/types";
 
@@ -221,7 +223,7 @@ export default function NewGoalPage() {
           Where do you want to <em className="text-primary">get to</em>?
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Say it in your own words. A few quick questions, then you&apos;ll get a week-by-week plan.
+          Say it in your own words: one line, or a few paragraphs about your schedule, constraints and what has tripped you up before. The more you tell it, the fewer questions and the better the plan.
         </p>
         <form onSubmit={send} className="mt-6 space-y-3">
           <Textarea
@@ -230,9 +232,10 @@ export default function NewGoalPage() {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="I want to run a 10k by March"
-            className="min-h-24 text-base"
-            maxLength={500}
+            className="max-h-[55vh] min-h-28 overflow-y-auto text-base"
+            maxLength={TEXT_LIMITS.goal}
           />
+          <CharCount value={draft} max={TEXT_LIMITS.goal} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((example) => (
@@ -290,14 +293,15 @@ export default function NewGoalPage() {
             onKeyDown={onKeyDown}
             placeholder={streaming ? "Thinking…" : "Your answer"}
             disabled={streaming || !sessionId}
-            className="min-h-12"
-            maxLength={1000}
+            className="max-h-[40vh] min-h-12 overflow-y-auto"
+            maxLength={TEXT_LIMITS.answer}
           />
           <Button type="submit" size="icon" disabled={streaming || !draft.trim()} aria-label="Send">
             {streaming ? <Loader2Icon className="animate-spin" /> : <ArrowUpIcon />}
           </Button>
         </form>
       )}
+      {phase === "chatting" && <CharCount value={draft} max={TEXT_LIMITS.answer} className="mt-1 mr-12" />}
 
       {phase === "ready" && ready && (
         <Card className="mt-6 border-primary/40">

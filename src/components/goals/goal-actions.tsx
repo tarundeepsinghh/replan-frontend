@@ -28,6 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { goalsApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/errors";
+import { TEXT_LIMITS } from "@/lib/limits";
 import type { Goal } from "@/lib/api/types";
 import { refreshGoal } from "@/lib/hooks/use-task-actions";
 
@@ -114,7 +115,8 @@ export function GoalActions({ goal }: { goal: Goal }) {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Work got busy, I only have evenings now"
-              maxLength={500}
+              maxLength={TEXT_LIMITS.replanReason}
+              className="max-h-[40vh] overflow-y-auto"
             />
           </div>
           <DialogFooter>
