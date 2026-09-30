@@ -70,7 +70,11 @@ export default function NewGoalPage() {
 
   // Leaving the page closes the stream, which tells the server to stop the AI.
   useEffect(() => () => abortRef.current?.abort(), []);
-  useEffect(() => bottomRef.current?.scrollIntoView({ block: "end" }), [messages, phase]);
+  // Braces matter: newer browsers make scrollIntoView() return a Promise, and
+  // an effect may only return a cleanup function.
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, phase]);
 
   // Pick up where you left off.
   useEffect(() => {
