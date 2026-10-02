@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpIcon, Loader2Icon, RotateCwIcon, SparklesIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Loader2Icon, RotateCwIcon, SparklesIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { goalsApi, onboardingApi } from "@/lib/api/endpoints";
 import { ApiError, errorMessage, isRetriableAiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
 import { TEXT_LIMITS } from "@/lib/limits";
+import { useStickToBottom } from "@/lib/hooks/use-stick-to-bottom";
 import { reportUsageLimit } from "@/lib/usage-limit";
 import type { NotAchievableDetails, OnboardingEvent } from "@/lib/api/types";
 
@@ -66,15 +67,13 @@ export default function NewGoalPage() {
   const [restoring, setRestoring] = useState(true);
   const [secondDraft, setSecondDraft] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   // Leaving the page closes the stream, which tells the server to stop the AI.
   useEffect(() => () => abortRef.current?.abort(), []);
-  // Braces matter: newer browsers make scrollIntoView() return a Promise, and
-  // an effect may only return a cleanup function.
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, phase]);
+  // Follow the conversation as it streams, unless you've scrolled up to read.
+  const { bottomRef, atBottom, jumpToLatest } = useStickToBottom(
+    `${messages.length}:${messages.at(-1)?.text.length ?? 0}:${phase}`,
+  );
 
   // Pick up where you left off.
   useEffect(() => {
@@ -367,6 +366,18 @@ export default function NewGoalPage() {
         </Card>
       )}
       <div ref={bottomRef} />
+
+      {!atBottom && messages.length > 0 && (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={jumpToLatest}
+          className="fixed bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full shadow-md"
+        >
+          <ArrowDownIcon /> {streaming ? "Coach is typing" : "Latest"}
+        </Button>
+      )}
     </div>
   );
 }
