@@ -71,3 +71,18 @@ data fetching happens in Client Components.
 | Variable | Example | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Inlined into the browser bundle at build time; never put secrets in `NEXT_PUBLIC_` variables |
+
+## Deploy (Vercel)
+
+1. Vercel: **Add New > Project**, import this repo (Next.js is detected; keep
+   the default build settings). Production deploys from `staging`.
+2. Set `NEXT_PUBLIC_API_URL` to the API's URL, e.g.
+   `https://ned-backend.onrender.com` (no trailing slash). It is inlined at
+   build time, so changing it needs a redeploy.
+3. In the API's environment, set `FRONTEND_URL` and `CORS_ORIGINS` to the
+   Vercel URL so the browser is allowed to call it and email links point here.
+4. From the API repo: `pnpm deploy:check <api-url> <vercel-url>`.
+
+If the install step fails on the pnpm version, add
+`ENABLE_EXPERIMENTAL_COREPACK=1` so Vercel uses the `packageManager` version
+from `package.json`.
