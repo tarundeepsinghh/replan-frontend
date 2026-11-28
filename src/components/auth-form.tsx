@@ -11,12 +11,13 @@ import { Label } from "@/components/ui/label";
 import { LogoMark } from "@/components/logo";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
+import { isSafeAppPath } from "@/lib/safe-path";
 
 // Where to go after signing in: the ?next= page (only same-site paths, so a
 // crafted link can't bounce users to another website), or the goals list.
 function nextPath(): string {
   const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/goals";
+  return isSafeAppPath(next) ? next : "/goals";
 }
 
 // Turns the API's error into something to show next to the form.

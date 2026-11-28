@@ -22,7 +22,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || "/goals", self.location.origin).href;
+  // Only ever open a page on this site, whatever the payload says.
+  const target = new URL(event.notification.data?.url || "/goals", self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : new URL("/goals", self.location.origin).href;
   event.waitUntil(
     (async () => {
       // Reuse an open Replan tab if there is one; otherwise open a new one.

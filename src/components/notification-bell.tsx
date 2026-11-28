@@ -20,6 +20,7 @@ import type { AppNotification } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-context";
 import { relativeTime } from "@/lib/format";
 import { enablePush, type PushState, pushState } from "@/lib/push";
+import { isSafeAppPath } from "@/lib/safe-path";
 import { cn } from "@/lib/utils";
 
 const PUSH_MESSAGES: Partial<Record<PushState, string>> = {
@@ -53,7 +54,7 @@ export function NotificationBell() {
 
   function open(n: AppNotification) {
     if (!n.read) read.mutate(n.id);
-    if (n.link) router.push(n.link);
+    if (isSafeAppPath(n.link)) router.push(n.link);
   }
 
   async function turnOnPush() {
