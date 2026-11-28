@@ -95,10 +95,12 @@ function UsageCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GaugeIcon className="size-5 text-primary" aria-hidden /> AI usage today
+          <GaugeIcon className="size-5 text-primary" aria-hidden /> Your AI allowance today
         </CardTitle>
         <CardDescription>
-          Planning, onboarding chats, task alternatives and check-in replies each use one request.
+          Planning, onboarding chats, task alternatives and check-in replies each use one request. Replan runs on a
+          free AI plan shared by everyone, so at busy times it may ask you to try again later, even with allowance
+          left.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">

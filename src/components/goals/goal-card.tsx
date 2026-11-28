@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import type { Goal } from "@/lib/api/types";
-import { GOAL_STATUS_LABEL, percent } from "@/lib/format";
+import { GOAL_STATUS_LABEL, taskProgress } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function GoalStatusBadge({ status }: { status: Goal["status"] }) {
@@ -21,7 +21,7 @@ export function GoalStatusBadge({ status }: { status: Goal["status"] }) {
 }
 
 export function GoalCard({ goal }: { goal: Goal }) {
-  const rate = goal.progress.completionRate;
+  const tasks = taskProgress(goal.progress);
   const week = Math.min(goal.currentWeek, goal.targetWeeks);
   return (
     <Link
@@ -45,10 +45,12 @@ export function GoalCard({ goal }: { goal: Goal }) {
       )}
       <div className="mt-auto space-y-1.5 pt-5">
         <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
-          <span>DONE SO FAR</span>
-          <span>{percent(rate)}</span>
+          <span>TASKS DONE</span>
+          <span>
+            {tasks.done} / {tasks.total}
+          </span>
         </div>
-        <Progress value={rate === null ? 0 : rate * 100} aria-label="Completion" />
+        <Progress value={tasks.ratio * 100} aria-label={`${tasks.done} of ${tasks.total} tasks done`} />
       </div>
     </Link>
   );

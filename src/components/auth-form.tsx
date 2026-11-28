@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogoMark } from "@/components/logo";
+import { useTakingLong } from "@/components/waking-hint";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
 import { isSafeAppPath } from "@/lib/safe-path";
@@ -37,16 +38,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A sign-in that takes this long is almost always the API waking up.
-  const [slow, setSlow] = useState(false);
-
-  useEffect(() => {
-    if (!pending) return;
-    const timer = setTimeout(() => setSlow(true), 5_000);
-    return () => {
-      clearTimeout(timer);
-      setSlow(false);
-    };
-  }, [pending]);
+  const slow = useTakingLong(pending);
 
   // Already signed in: skip the form.
   useEffect(() => {

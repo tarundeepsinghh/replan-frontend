@@ -4,6 +4,20 @@ export function percent(rate: number | null): string {
   return rate === null ? "–" : `${Math.round(rate * 100)}%`;
 }
 
+// Tasks done out of every task in the plan so far. The API's completionRate
+// only counts tasks that were already due, so finishing the first task early
+// showed "100%" with twelve still to go; this is what "done so far" means to
+// a person.
+export function taskProgress(p: { completed: number; missed: number; dueToday: number; upcoming: number }) {
+  const total = p.completed + p.missed + p.dueToday + p.upcoming;
+  return { done: p.completed, total, ratio: total === 0 ? 0 : p.completed / total };
+}
+
+// Whole days from `from` to `to` ('YYYY-MM-DD' calendar dates).
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
 export function minutes(total: number): string {
   if (total < 60) return `${total} min`;
   const h = Math.floor(total / 60);

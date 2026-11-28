@@ -27,9 +27,22 @@ export function ChatBubble({
         )}
       >
         {text}
-        {typing && (
-          <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-foreground/60 align-text-bottom" aria-hidden />
-        )}
+        {typing &&
+          (text ? (
+            <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-foreground/60 align-text-bottom" aria-hidden />
+          ) : (
+            // Nothing has arrived yet: three bouncing dots read as "thinking",
+            // where a lone static block looked stuck.
+            <span className="inline-flex h-5 items-center gap-1" role="status" aria-label="The coach is thinking">
+              {[0, 150, 300].map((delay) => (
+                <span
+                  key={delay}
+                  className="size-1.5 animate-bounce rounded-full bg-foreground/50"
+                  style={{ animationDelay: `${delay}ms` }}
+                />
+              ))}
+            </span>
+          ))}
       </p>
       {copyable && (
         // Always visible on touch screens; on desktop it appears on hover or

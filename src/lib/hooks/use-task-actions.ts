@@ -5,7 +5,19 @@ import { toast } from "sonner";
 import { tasksApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
-import type { Task } from "@/lib/api/types";
+import type { Goal, Task } from "@/lib/api/types";
+import { taskProgress } from "@/lib/format";
+
+// "3 of 13 tasks done": a little acknowledgement when a box is ticked, using
+// the goal's counts already in the cache (from before this task changed).
+function completionMessage(queryClient: QueryClient, goalId: string): string {
+  const goal =
+    queryClient.getQueryData<Goal>(queryKeys.goal(goalId)) ??
+    queryClient.getQueryData<Goal[]>(queryKeys.goals)?.find((g) => g.id === goalId);
+  if (!goal) return "Done. Nice work.";
+  const { done, total } = taskProgress(goal.progress);
+  return `Done. ${Math.min(done + 1, total)} of ${total} tasks for "${goal.title}".`;
+}
 
 type SettableStatus = "completed" | "pending" | "skipped";
 
@@ -46,6 +58,9 @@ export function useSetTaskStatus() {
         completedAt: status === "completed" ? new Date().toISOString() : null,
       });
       return { snapshot };
+    },
+    onSuccess: (_data, { task, status }) => {
+      if (status === "completed") toast.success(completionMessage(queryClient, task.goalId));
     },
     onError: (error, _vars, context) => {
       context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data));

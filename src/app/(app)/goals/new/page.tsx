@@ -60,6 +60,12 @@ export default function NewGoalPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
+  // The answer box is disabled while the coach writes, which drops focus.
+  // Give it back the moment the question is complete, so the user can type.
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!streaming) answerRef.current?.focus();
+  }, [streaming]);
   const [question, setQuestion] = useState<{ n: number; max: number } | null>(null);
   const [ready, setReady] = useState<Ready | null>(null);
   const [refusal, setRefusal] = useState<NotAchievableDetails | null>(null);
@@ -290,6 +296,7 @@ export default function NewGoalPage() {
       {phase === "chatting" && (
         <form onSubmit={send} className="mt-6 flex items-end gap-2">
           <Textarea
+            ref={answerRef}
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -335,7 +342,7 @@ export default function NewGoalPage() {
               <p className="text-sm text-muted-foreground">
                 {secondDraft
                   ? "The first draft didn't pass our quality checks, so nothing was saved. Trying once more."
-                  : "Weekly milestones and your first two weeks of tasks. Usually a few seconds; longer with a local AI model."}
+                  : "Weekly milestones and your first two weeks of tasks. This usually takes 10 to 30 seconds."}
               </p>
             </div>
           </CardContent>

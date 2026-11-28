@@ -79,7 +79,8 @@ export function TaskItem({ task, editable = true }: { task: Task | TodayTask; ed
               <MoreHorizontalIcon />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          {/* Wide enough that neither option wraps onto two lines. */}
+          <DropdownMenuContent align="end" className="min-w-52 [&_[role=menuitem]]:whitespace-nowrap">
             {skipped ? (
               <DropdownMenuItem onSelect={() => change("pending")}>
                 <Undo2Icon /> Undo &ldquo;not applicable&rdquo;
