@@ -25,13 +25,16 @@ import type {
 // seconds; with a local CPU-only model, several minutes. The server enforces
 // its own limits, so the client just waits long enough not to give up first.
 const PLAN_TIMEOUT_MS = 10 * 60_000;
+// Signing in is often the first request after the free API host has slept,
+// and waking it takes up to a minute.
+const WAKE_TIMEOUT_MS = 90_000;
 const AI_TIMEOUT_MS = 3 * 60_000;
 
 export const authApi = {
   register: (body: { name: string; email: string; password: string; timezone: string }) =>
-    api.post<AuthResult>("/auth/register", body, { auth: false }),
+    api.post<AuthResult>("/auth/register", body, { auth: false, timeoutMs: WAKE_TIMEOUT_MS }),
   login: (body: { email: string; password: string }) =>
-    api.post<AuthResult>("/auth/login", body, { auth: false }),
+    api.post<AuthResult>("/auth/login", body, { auth: false, timeoutMs: WAKE_TIMEOUT_MS }),
 };
 
 export const usersApi = {

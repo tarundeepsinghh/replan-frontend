@@ -35,6 +35,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A sign-in that takes this long is almost always the API waking up.
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), 5_000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [pending]);
 
   // Already signed in: skip the form.
   useEffect(() => {
@@ -92,6 +103,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               />
               {!isLogin && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
             </div>
+            {slow && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Waking the server up. After a quiet spell this takes up to a minute; you only wait once.
+              </p>
+            )}
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}

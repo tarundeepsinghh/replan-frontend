@@ -2,6 +2,7 @@
 
 import { LogOutIcon, SettingsIcon, TargetIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 
 export function UserMenu() {
   const { token, user, logout } = useAuth();
+  const pathname = usePathname();
 
   // Until the token has been read, render nothing rather than a wrong state.
   if (token === undefined) return null;
@@ -23,7 +25,8 @@ export function UserMenu() {
   if (!token) {
     return (
       <Button asChild size="sm" variant="ghost">
-        <Link href="/login">Sign in</Link>
+        {/* Don't offer the page they're already on. */}
+        {pathname === "/login" ? <Link href="/register">Create account</Link> : <Link href="/login">Sign in</Link>}
       </Button>
     );
   }

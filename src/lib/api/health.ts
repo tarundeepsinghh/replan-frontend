@@ -18,3 +18,15 @@ export async function fetchHealth(signal?: AbortSignal): Promise<HealthReport> {
   });
   return (await response.json()) as HealthReport;
 }
+
+// The free API host sleeps after 15 idle minutes and takes up to a minute to
+// wake. Pinging it as soon as any page loads starts that while the visitor is
+// still reading or typing, instead of on their first click. Once per tab; a
+// failed ping may be retried by the next page load.
+let waking: Promise<unknown> | null = null;
+
+export function wakeApi(): void {
+  waking ??= fetch(`${API_ORIGIN}/health`, { signal: AbortSignal.timeout(90_000) }).catch(() => {
+    waking = null;
+  });
+}

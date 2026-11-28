@@ -2,11 +2,12 @@
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UsageLimitDialog } from "@/components/usage-limit-dialog";
 import { ApiError } from "@/lib/api/errors";
+import { wakeApi } from "@/lib/api/health";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import { reportUsageLimit } from "@/lib/usage-limit";
 
@@ -48,6 +49,8 @@ function getQueryClient() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  useEffect(wakeApi, []);
+
   return (
     <QueryClientProvider client={getQueryClient()}>
       {/* Adds the "dark" class to <html>; follows the OS until the user picks. */}

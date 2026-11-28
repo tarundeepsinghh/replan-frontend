@@ -46,6 +46,19 @@ export default function HomePage() {
         ))}
       </section>
 
+      {/* The page used to end after step 03; on a phone the only button was
+          a long scroll back up. */}
+      <section className="mt-20 rounded-2xl border bg-card/60 px-6 py-10 text-center sm:px-10">
+        <h2 className="font-display text-3xl font-semibold text-balance sm:text-4xl">
+          Your next attempt can be the one that <em className="text-primary">sticks</em>.
+        </h2>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+          Describe the goal in your own words. You&apos;ll have a week-by-week plan in about a minute.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <HomeCta />
+        </div>
+      </section>
     </div>
   );
 }
