@@ -1,7 +1,15 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2Icon, Loader2Icon, MoreHorizontalIcon, PauseIcon, PlayIcon, RefreshCwIcon, XCircleIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  Loader2Icon,
+  MoreHorizontalIcon,
+  PauseIcon,
+  PlayIcon,
+  RefreshCwIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -15,7 +23,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,10 +68,26 @@ export function GoalActions({ goal }: { goal: Goal }) {
     onSuccess: (plan) => done(`Plan updated (version ${plan.version})`)(),
     onError: failed,
   });
-  const pause = useMutation({ mutationFn: () => goalsApi.pause(goal.id, Number(weeks)), onSuccess: done("Goal paused"), onError: failed });
-  const resume = useMutation({ mutationFn: () => goalsApi.resume(goal.id), onSuccess: done("Welcome back"), onError: failed });
-  const complete = useMutation({ mutationFn: () => goalsApi.complete(goal.id), onSuccess: done("Goal achieved. Well done!"), onError: failed });
-  const abandon = useMutation({ mutationFn: () => goalsApi.abandon(goal.id), onSuccess: done("Goal stopped"), onError: failed });
+  const pause = useMutation({
+    mutationFn: () => goalsApi.pause(goal.id, Number(weeks)),
+    onSuccess: done("Goal paused"),
+    onError: failed,
+  });
+  const resume = useMutation({
+    mutationFn: () => goalsApi.resume(goal.id),
+    onSuccess: done("Welcome back"),
+    onError: failed,
+  });
+  const complete = useMutation({
+    mutationFn: () => goalsApi.complete(goal.id),
+    onSuccess: done("Goal achieved. Well done!"),
+    onError: failed,
+  });
+  const abandon = useMutation({
+    mutationFn: () => goalsApi.abandon(goal.id),
+    onSuccess: done("Goal stopped"),
+    onError: failed,
+  });
 
   const active = goal.status === "ACTIVE";
   const open = active || goal.status === "PAUSED";
@@ -132,7 +163,9 @@ export function GoalActions({ goal }: { goal: Goal }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Pause this goal</DialogTitle>
-            <DialogDescription>No reminders while it&apos;s paused. Resume whenever you&apos;re ready.</DialogDescription>
+            <DialogDescription>
+              No reminders while it&apos;s paused. Resume whenever you&apos;re ready.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label>Pause for</Label>

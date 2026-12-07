@@ -5,7 +5,12 @@ import { todayIn } from "@/lib/format";
 import { dismissUsageLimit, limitName, reportUsageLimit, useUsageLimit } from "./usage-limit";
 
 const rateLimited = (limit: string) =>
-  new ApiError({ statusCode: 429, code: "RATE_LIMITED", message: "Too many", details: { limit, retryAfterSeconds: 60 } });
+  new ApiError({
+    statusCode: 429,
+    code: "RATE_LIMITED",
+    message: "Too many",
+    details: { limit, retryAfterSeconds: 60 },
+  });
 
 describe("usage limit store", () => {
   it("shows a rate-limit error to the dialog, and clears it", () => {

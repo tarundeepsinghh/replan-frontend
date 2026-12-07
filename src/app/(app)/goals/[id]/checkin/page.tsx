@@ -45,14 +45,27 @@ export default function CheckinPage() {
       </div>
     );
   }
-  if (week.isError) return <Page><LoadError error={week.error} onRetry={() => void week.refetch()} /></Page>;
-  if (goal.isError) return <Page><LoadError error={goal.error} onRetry={() => void goal.refetch()} /></Page>;
+  if (week.isError)
+    return (
+      <Page>
+        <LoadError error={week.error} onRetry={() => void week.refetch()} />
+      </Page>
+    );
+  if (goal.isError)
+    return (
+      <Page>
+        <LoadError error={goal.error} onRetry={() => void goal.refetch()} />
+      </Page>
+    );
 
   const status = week.data;
   const past = (history.data ?? []).filter((c) => c.id !== status.checkin?.id);
   return (
     <Page>
-      <Link href={`/goals/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href={`/goals/${id}`}
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeftIcon className="size-4" /> {goal.data.title}
       </Link>
       <header className="mt-6">

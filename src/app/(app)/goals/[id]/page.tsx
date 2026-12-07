@@ -60,7 +60,10 @@ export default function GoalPage() {
   const checkinDue = checkinIsDue(g.startDate, g.currentWeek, today);
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
-      <Link href="/goals" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/goals"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeftIcon className="size-4" /> All goals
       </Link>
 

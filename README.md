@@ -34,13 +34,13 @@ latency), which is the quickest way to confirm the two are wired together.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `pnpm dev` | Dev server with hot reload on port 3001 |
-| `pnpm build` / `pnpm start` | Production build / serve it |
-| `pnpm test` | Unit tests (Vitest) |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | `tsc --noEmit` |
+| Command                     | What it does                            |
+| --------------------------- | --------------------------------------- |
+| `pnpm dev`                  | Dev server with hot reload on port 3001 |
+| `pnpm build` / `pnpm start` | Production build / serve it             |
+| `pnpm test`                 | Unit tests (Vitest)                     |
+| `pnpm lint`                 | ESLint                                  |
+| `pnpm typecheck`            | `tsc --noEmit`                          |
 
 ## How it talks to the API
 
@@ -68,8 +68,8 @@ data fetching happens in Client Components.
 
 ## Environment
 
-| Variable | Example | Notes |
-|---|---|---|
+| Variable              | Example                 | Notes                                                                                        |
+| --------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Inlined into the browser bundle at build time; never put secrets in `NEXT_PUBLIC_` variables |
 
 ## Deploy (Vercel)

@@ -110,9 +110,12 @@ export default function NewGoalPage() {
   const appendToAssistant = (text: string) =>
     setMessages((m) => {
       const last = m.at(-1);
-      return last?.role === "assistant" ? [...m.slice(0, -1), { ...last, text: last.text + text }] : [...m, { role: "assistant", text }];
+      return last?.role === "assistant"
+        ? [...m.slice(0, -1), { ...last, text: last.text + text }]
+        : [...m, { role: "assistant", text }];
     });
-  const dropEmptyAssistant = () => setMessages((m) => (m.at(-1)?.role === "assistant" && !m.at(-1)?.text ? m.slice(0, -1) : m));
+  const dropEmptyAssistant = () =>
+    setMessages((m) => (m.at(-1)?.role === "assistant" && !m.at(-1)?.text ? m.slice(0, -1) : m));
 
   // One turn of the conversation: send, then read the streamed reply.
   async function turn(kind: "start" | "reply", text: string, currentSession: string | null) {
@@ -130,8 +133,7 @@ export default function NewGoalPage() {
         if (event.type === "session") {
           setSessionId(event.sessionId);
           savedSession.set(event.sessionId);
-        }
-        else if (event.type === "token") appendToAssistant(event.text);
+        } else if (event.type === "token") appendToAssistant(event.text);
         else if (event.type === "question") setQuestion({ n: event.questionNumber, max: event.maxQuestions });
         else if (event.type === "ready") {
           dropEmptyAssistant();
@@ -232,7 +234,8 @@ export default function NewGoalPage() {
           Where do you want to <em className="text-primary">get to</em>?
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Say it in your own words: one line, or a few paragraphs about your schedule, constraints and what has tripped you up before. The more you tell it, the fewer questions and the better the plan.
+          Say it in your own words: one line, or a few paragraphs about your schedule, constraints and what has tripped
+          you up before. The more you tell it, the fewer questions and the better the plan.
         </p>
         <form onSubmit={send} className="mt-6 space-y-3">
           <Textarea
@@ -285,7 +288,10 @@ export default function NewGoalPage() {
       </ol>
 
       {error && (
-        <div role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-destructive/40 p-3 text-sm">
+        <div
+          role="alert"
+          className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-destructive/40 p-3 text-sm"
+        >
           <span>{error.message}</span>
           <Button size="sm" variant="outline" onClick={error.retry}>
             <RotateCwIcon /> Try again
@@ -338,7 +344,9 @@ export default function NewGoalPage() {
           <CardContent className="flex items-center gap-4 py-8">
             <Loader2Icon className="size-6 shrink-0 animate-spin text-primary" aria-hidden />
             <div>
-              <p className="font-display text-lg">{secondDraft ? "Drafting another version…" : "Building your plan…"}</p>
+              <p className="font-display text-lg">
+                {secondDraft ? "Drafting another version…" : "Building your plan…"}
+              </p>
               <p className="text-sm text-muted-foreground">
                 {secondDraft
                   ? "The first draft didn't pass our quality checks, so nothing was saved. Trying once more."

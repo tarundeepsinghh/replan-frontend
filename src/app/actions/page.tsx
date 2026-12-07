@@ -16,7 +16,10 @@ import type { EmailActionPreview } from "@/lib/api/types";
 // Where the buttons in re-engagement emails lead. It shows what will happen
 // and waits for a click: email security scanners open every link in a
 // message, and must not be able to pause or archive someone's goal.
-const COPY: Record<EmailActionPreview["action"], { title: (g: string) => string; body: string; button: string; done: string }> = {
+const COPY: Record<
+  EmailActionPreview["action"],
+  { title: (g: string) => string; body: string; button: string; done: string }
+> = {
   replan: {
     title: (g) => `Re-plan "${g}" from where you are?`,
     body: "The rest of your plan is rebuilt lighter, with small wins first, starting today.",
@@ -39,7 +42,13 @@ const COPY: Record<EmailActionPreview["action"], { title: (g: string) => string;
 
 export default function ActionsPage() {
   return (
-    <Suspense fallback={<Frame><Skeleton className="h-40 w-full" /></Frame>}>
+    <Suspense
+      fallback={
+        <Frame>
+          <Skeleton className="h-40 w-full" />
+        </Frame>
+      }
+    >
       <Action />
     </Suspense>
   );
@@ -55,9 +64,24 @@ function Action() {
   });
   const perform = useMutation({ mutationFn: () => emailActionsApi.perform(token) });
 
-  if (!token) return <Frame><Problem message="This link is incomplete." /></Frame>;
-  if (preview.isPending) return <Frame><Skeleton className="h-40 w-full" /></Frame>;
-  if (preview.isError) return <Frame><Problem message={errorMessage(preview.error)} /></Frame>;
+  if (!token)
+    return (
+      <Frame>
+        <Problem message="This link is incomplete." />
+      </Frame>
+    );
+  if (preview.isPending)
+    return (
+      <Frame>
+        <Skeleton className="h-40 w-full" />
+      </Frame>
+    );
+  if (preview.isError)
+    return (
+      <Frame>
+        <Problem message={errorMessage(preview.error)} />
+      </Frame>
+    );
 
   const copy = COPY[preview.data.action];
   if (perform.isSuccess) {
@@ -87,7 +111,9 @@ function Action() {
         </CardHeader>
         {perform.isError && (
           <CardContent>
-            <p role="alert" className="text-sm text-destructive">{errorMessage(perform.error)}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {errorMessage(perform.error)}
+            </p>
           </CardContent>
         )}
         <CardFooter className="gap-2">

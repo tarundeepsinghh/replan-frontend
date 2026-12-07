@@ -28,9 +28,12 @@ export function minutes(total: number): string {
 // "Mon 14 Sep" for a 'YYYY-MM-DD' calendar date. Formatted in UTC because the
 // string is already the user's local date; converting it would shift it.
 export function shortDate(date: string): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 // "3 days ago", "in 2 weeks"

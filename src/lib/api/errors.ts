@@ -38,9 +38,7 @@ export class ApiError extends Error {
 
   // Validation failures carry one message per invalid field.
   get fieldErrors(): string[] {
-    return Array.isArray(this.details)
-      ? this.details.filter((d): d is string => typeof d === "string")
-      : [];
+    return Array.isArray(this.details) ? this.details.filter((d): d is string => typeof d === "string") : [];
   }
 }
 

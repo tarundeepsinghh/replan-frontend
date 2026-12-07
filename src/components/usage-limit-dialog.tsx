@@ -93,7 +93,10 @@ export function UsageLimitDialog() {
             </div>
             <Progress value={(usage.data.ai.used / usage.data.ai.limit) * 100} aria-label="AI usage today" />
             <p className="text-xs text-muted-foreground">
-              Resets {new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(usage.data.ai.resetsAt))}
+              Resets{" "}
+              {new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(
+                new Date(usage.data.ai.resetsAt),
+              )}
             </p>
           </div>
         )}

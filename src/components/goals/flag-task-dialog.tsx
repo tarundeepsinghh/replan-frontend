@@ -5,7 +5,14 @@ import { Loader2Icon, SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { tasksApi } from "@/lib/api/endpoints";
@@ -20,7 +27,15 @@ const QUICK_REASONS = ["Too hard right now", "Takes too long", "Not relevant for
 // "This task doesn't work for me": tell us why, pick one of three AI
 // alternatives, and the task is swapped. The original is kept server-side,
 // so future suggestions learn what doesn't work for this user.
-export function FlagTaskDialog({ task, open, onOpenChange }: { task: Task; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function FlagTaskDialog({
+  task,
+  open,
+  onOpenChange,
+}: {
+  task: Task;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
@@ -72,7 +87,13 @@ export function FlagTaskDialog({ task, open, onOpenChange }: { task: Task; open:
             <Label htmlFor="flag-reason">What&apos;s not working?</Label>
             <div className="flex flex-wrap gap-2">
               {QUICK_REASONS.map((r) => (
-                <Button key={r} type="button" size="sm" variant={reason === r ? "default" : "outline"} onClick={() => setReason(r)}>
+                <Button
+                  key={r}
+                  type="button"
+                  size="sm"
+                  variant={reason === r ? "default" : "outline"}
+                  onClick={() => setReason(r)}
+                >
                   {r}
                 </Button>
               ))}
@@ -115,7 +136,10 @@ export function FlagTaskDialog({ task, open, onOpenChange }: { task: Task; open:
               {flag.isPending ? "Finding alternatives…" : "Suggest alternatives"}
             </Button>
           ) : (
-            <Button onClick={() => chosen !== null && replace.mutate(chosen)} disabled={chosen === null || replace.isPending}>
+            <Button
+              onClick={() => chosen !== null && replace.mutate(chosen)}
+              disabled={chosen === null || replace.isPending}
+            >
               {replace.isPending && <Loader2Icon className="animate-spin" />}
               Use this one
             </Button>

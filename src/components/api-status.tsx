@@ -36,10 +36,7 @@ export function ApiStatus({ className }: { className?: string }) {
       .join(" · ");
 
   return (
-    <p
-      role="status"
-      className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}
-    >
+    <p role="status" className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}>
       <span
         aria-hidden
         className={cn(

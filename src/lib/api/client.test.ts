@@ -83,9 +83,7 @@ describe("api client", () => {
   it("calls the unauthorized handler on a 401", async () => {
     const onUnauthorized = vi.fn();
     setUnauthorizedHandler(onUnauthorized);
-    fetchMock.mockResolvedValue(
-      jsonResponse(401, { statusCode: 401, code: "UNAUTHORIZED", message: "Unauthorized" }),
-    );
+    fetchMock.mockResolvedValue(jsonResponse(401, { statusCode: 401, code: "UNAUTHORIZED", message: "Unauthorized" }));
 
     await expect(api.get("/goals")).rejects.toBeInstanceOf(ApiError);
     expect(onUnauthorized).toHaveBeenCalledOnce();

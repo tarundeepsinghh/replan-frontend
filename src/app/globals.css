@@ -161,7 +161,9 @@
   .font-display {
     font-family: var(--font-display), ui-serif, Georgia, serif;
     /* Fraunces' "soft" and "wonky" axes give it its friendly, hand-set feel. */
-    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
     letter-spacing: -0.015em;
   }
   button:not(:disabled),

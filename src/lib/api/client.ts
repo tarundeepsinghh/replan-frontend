@@ -59,10 +59,7 @@ export async function sendRequest(
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
   const timeout = new AbortController();
-  const timer = setTimeout(
-    () => timeout.abort(new DOMException("The request timed out", "TimeoutError")),
-    timeoutMs,
-  );
+  const timer = setTimeout(() => timeout.abort(new DOMException("The request timed out", "TimeoutError")), timeoutMs);
   const stopTimer = () => clearTimeout(timer);
 
   let response: Response;
@@ -88,11 +85,7 @@ export async function sendRequest(
 }
 
 // Makes a JSON request and returns the parsed body.
-export async function apiRequest<T>(
-  method: HttpMethod,
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
+export async function apiRequest<T>(method: HttpMethod, path: string, options: RequestOptions = {}): Promise<T> {
   const { response, clearTimeout: done } = await sendRequest(method, path, options, "application/json");
   try {
     if (response.status === 204) return undefined as T;
@@ -116,14 +109,12 @@ function isAbort(err: unknown): boolean {
 }
 
 export const api = {
-  get: <T>(path: string, options?: Omit<RequestOptions, "body">) =>
-    apiRequest<T>("GET", path, options),
+  get: <T>(path: string, options?: Omit<RequestOptions, "body">) => apiRequest<T>("GET", path, options),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>("POST", path, { ...options, body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>("PATCH", path, { ...options, body }),
-  delete: <T>(path: string, options?: RequestOptions) =>
-    apiRequest<T>("DELETE", path, options),
+  delete: <T>(path: string, options?: RequestOptions) => apiRequest<T>("DELETE", path, options),
 };
 
 // fetch rejects (rather than resolving with an error status) only when no
@@ -133,8 +124,7 @@ export const api = {
 // come from a different JavaScript realm (an iframe, a test environment),
 // where instanceof is false even for a genuine DOMException.
 function toClientError(err: unknown): ApiError {
-  const name =
-    typeof err === "object" && err !== null && "name" in err ? String(err.name) : undefined;
+  const name = typeof err === "object" && err !== null && "name" in err ? String(err.name) : undefined;
   if (name === "TimeoutError") {
     return new ApiError({
       statusCode: 0,

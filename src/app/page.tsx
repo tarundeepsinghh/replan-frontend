@@ -26,8 +26,8 @@ export default function HomePage() {
             not break.
           </h1>
           <p className="mt-6 max-w-md text-lg text-pretty text-muted-foreground">
-            Falling off a plan is normal. Replan expects it, and redraws the route from wherever you are, so a bad
-            week never means starting over.
+            Falling off a plan is normal. Replan expects it, and redraws the route from wherever you are, so a bad week
+            never means starting over.
           </p>
           <div className="mt-8">
             <HomeCta />

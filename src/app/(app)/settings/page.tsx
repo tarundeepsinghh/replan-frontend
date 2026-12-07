@@ -98,9 +98,8 @@ function UsageCard() {
           <GaugeIcon className="size-5 text-primary" aria-hidden /> Your AI allowance today
         </CardTitle>
         <CardDescription>
-          Planning, onboarding chats, task alternatives and check-in replies each use one request. Replan runs on a
-          free AI plan shared by everyone, so at busy times it may ask you to try again later, even with allowance
-          left.
+          Planning, onboarding chats, task alternatives and check-in replies each use one request. Replan runs on a free
+          AI plan shared by everyone, so at busy times it may ask you to try again later, even with allowance left.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -111,7 +110,10 @@ function UsageCard() {
                 {ai.used} of {ai.limit} used
               </span>
               <span className="text-muted-foreground">
-                resets {new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(ai.resetsAt))}
+                resets{" "}
+                {new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(
+                  new Date(ai.resetsAt),
+                )}
               </span>
             </div>
             <Progress value={(ai.used / ai.limit) * 100} aria-label="AI usage today" />
@@ -182,7 +184,11 @@ function SettingsForm({ user }: { user: User }) {
                   <>
                     {" "}
                     Your device says{" "}
-                    <button type="button" className="text-primary hover:underline" onClick={() => setTimezone(browserTimezone)}>
+                    <button
+                      type="button"
+                      className="text-primary hover:underline"
+                      onClick={() => setTimezone(browserTimezone)}
+                    >
                       {browserTimezone}
                     </button>
                     .

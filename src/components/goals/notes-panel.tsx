@@ -45,7 +45,9 @@ export function NotesPanel({ goalId }: { goalId: string }) {
           maxLength={2000}
         />
         <div className="flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">Notes can&apos;t be edited later; they help future plans fit you.</p>
+          <p className="text-xs text-muted-foreground">
+            Notes can&apos;t be edited later; they help future plans fit you.
+          </p>
           <Button type="submit" size="sm" disabled={!draft.trim() || add.isPending}>
             Add note
           </Button>

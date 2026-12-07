@@ -51,7 +51,12 @@ export function TaskItem({ task, editable = true }: { task: Task | TodayTask; ed
   const goal = "goal" in task ? task.goal : null;
 
   return (
-    <li className={cn("flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors", done && "border-moss/30 bg-moss/5")}>
+    <li
+      className={cn(
+        "flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors",
+        done && "border-moss/30 bg-moss/5",
+      )}
+    >
       <Checkbox
         className="mt-0.5"
         checked={done}
@@ -60,10 +65,14 @@ export function TaskItem({ task, editable = true }: { task: Task | TodayTask; ed
         aria-label={done ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
       />
       <div className="min-w-0 flex-1">
-        <p className={cn("text-sm font-medium", (done || skipped) && "text-muted-foreground line-through")}>{task.title}</p>
+        <p className={cn("text-sm font-medium", (done || skipped) && "text-muted-foreground line-through")}>
+          {task.title}
+        </p>
         <p className="mt-0.5 text-xs text-muted-foreground">{task.whyItMatters}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="font-mono text-[10px]">{minutes(task.estimatedMinutes)}</Badge>
+          <Badge variant="secondary" className="font-mono text-[10px]">
+            {minutes(task.estimatedMinutes)}
+          </Badge>
           {skipped && <Badge variant="outline">Not applicable</Badge>}
           {goal && (
             <Link href={`/goals/${goal.id}`} className="truncate text-xs text-primary hover:underline">
@@ -100,7 +109,9 @@ export function TaskItem({ task, editable = true }: { task: Task | TodayTask; ed
       <AlertDialog open={early !== null} onOpenChange={(open) => !open && setEarly(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{early === "skipped" ? "Mark it not applicable already?" : "Done ahead of schedule?"}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {early === "skipped" ? "Mark it not applicable already?" : "Done ahead of schedule?"}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               &ldquo;{task.title}&rdquo; is planned for {shortDate(task.date)}.{" "}
               {early === "skipped"

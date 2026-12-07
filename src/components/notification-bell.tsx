@@ -72,7 +72,12 @@ export function NotificationBell() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+        >
           {unread ? <BellRingIcon /> : <BellIcon />}
           {unread > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] leading-4 text-primary-foreground">
@@ -93,7 +98,9 @@ export function NotificationBell() {
         <DropdownMenuSeparator className="m-0" />
         <div className="max-h-96 overflow-y-auto">
           {items.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing yet. We&apos;ll keep you posted.</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              Nothing yet. We&apos;ll keep you posted.
+            </p>
           ) : (
             items.map((n) => (
               <DropdownMenuItem
@@ -106,7 +113,9 @@ export function NotificationBell() {
                   <span className="flex-1 text-sm font-medium">{n.title}</span>
                 </span>
                 <span className="line-clamp-2 text-xs text-muted-foreground">{n.body}</span>
-                <span className="font-mono text-[10px] text-muted-foreground uppercase">{relativeTime(n.createdAt)}</span>
+                <span className="font-mono text-[10px] text-muted-foreground uppercase">
+                  {relativeTime(n.createdAt)}
+                </span>
               </DropdownMenuItem>
             ))
           )}

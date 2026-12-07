@@ -20,18 +20,13 @@ async function collect(stream: ReadableStream<Uint8Array>): Promise<SseEvent[]> 
 
 describe("readSseEvents", () => {
   it("parses events separated by blank lines", async () => {
-    const events = await collect(
-      streamOf(['data: {"type":"token","content":"Hi"}\n\ndata: {"type":"done"}\n\n']),
-    );
+    const events = await collect(streamOf(['data: {"type":"token","content":"Hi"}\n\ndata: {"type":"done"}\n\n']));
 
-    expect(events.map((e) => JSON.parse(e.data))).toEqual([
-      { type: "token", content: "Hi" },
-      { type: "done" },
-    ]);
+    expect(events.map((e) => JSON.parse(e.data))).toEqual([{ type: "token", content: "Hi" }, { type: "done" }]);
   });
 
   it("reassembles an event split across network chunks", async () => {
-    const events = await collect(streamOf(['da', 'ta: {"type":"tok', 'en"}\n', "\n"]));
+    const events = await collect(streamOf(["da", 'ta: {"type":"tok', 'en"}\n', "\n"]));
 
     expect(events).toEqual([{ event: "message", data: '{"type":"token"}', id: undefined }]);
   });

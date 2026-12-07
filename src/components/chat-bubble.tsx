@@ -29,7 +29,10 @@ export function ChatBubble({
         {text}
         {typing &&
           (text ? (
-            <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-foreground/60 align-text-bottom" aria-hidden />
+            <span
+              className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-foreground/60 align-text-bottom"
+              aria-hidden
+            />
           ) : (
             // Nothing has arrived yet: three bouncing dots read as "thinking",
             // where a lone static block looked stuck.

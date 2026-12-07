@@ -15,9 +15,7 @@ export interface SseEvent {
 //
 // Network chunks don't line up with events: one chunk can hold half an event
 // or three of them, so text is buffered until a full event has arrived.
-export async function* readSseEvents(
-  stream: ReadableStream<Uint8Array>,
-): AsyncGenerator<SseEvent> {
+export async function* readSseEvents(stream: ReadableStream<Uint8Array>): AsyncGenerator<SseEvent> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";

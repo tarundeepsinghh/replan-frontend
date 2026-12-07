@@ -57,7 +57,13 @@ export function PlanRoadmap({ goalId }: { goalId: string }) {
                   !week.isPast && !week.isCurrent && "border-muted-foreground/40 text-muted-foreground",
                 )}
               >
-                {week.isPast ? <CheckIcon className="size-3.5" /> : last ? <FlagIcon className="size-3.5" /> : week.week}
+                {week.isPast ? (
+                  <CheckIcon className="size-3.5" />
+                ) : last ? (
+                  <FlagIcon className="size-3.5" />
+                ) : (
+                  week.week
+                )}
               </span>
               <div className={cn("pt-0.5", !week.isCurrent && !week.isPast && "opacity-80")}>
                 <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">

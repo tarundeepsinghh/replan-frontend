@@ -13,7 +13,11 @@ describe("copying a coach reply", () => {
 
   it("copies the reply text and confirms it", async () => {
     const writeText = mockClipboard();
-    render(<ol><ChatBubble role="assistant" text="Start with two easy runs this week." /></ol>);
+    render(
+      <ol>
+        <ChatBubble role="assistant" text="Start with two easy runs this week." />
+      </ol>,
+    );
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy response" })));
 
